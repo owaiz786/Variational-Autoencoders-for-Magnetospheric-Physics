@@ -1,0 +1,28 @@
+# Smaller run (2022-2024, includes the May 2024 Gannon storm, Dst ~ -412 nT).
+# Suitable for a laptop CPU or a GitHub Actions runner.
+data:
+  start: "2022-01-01"
+  end: "2024-12-31"
+  raw_dir: data/raw
+  processed_dir: data/processed_quick
+  cadence_min: 5
+  max_gap_steps: 3
+  frame: gse
+  workers: 8
+split:
+  train_end: "2022-12-31"
+  val_end: "2023-06-30"
+mapper: {window: 24, lookahead: 0, rnn: lstm, hidden: 48, layers: 2, epochs: 5, batch_size: 512, lr: 0.002, stride: 3}
+proton: {window: 48, rnn: lstm, hidden: 48, layers: 2, epochs: 5, batch_size: 512, lr: 0.002, stride: 4, input_noise: 0.05}
+storm:
+  dst_threshold: -50
+  extreme_threshold: -250
+  horizon_hours: 6
+  onset_only: true
+  cross_fit_folds: 3
+  embargo_steps: 288
+  threshold_policy: fbeta
+  fbeta: 2.0
+  max_pofd: 0.02
+train: {seed: 42, device: auto}
+output_dir: outputs_quick

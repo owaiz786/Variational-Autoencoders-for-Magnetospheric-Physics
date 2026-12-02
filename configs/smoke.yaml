@@ -1,0 +1,8 @@
+# Tiny synthetic-data run used by CI and `python -m solarstorm smoke`.
+data: {start: "2021-01-01", end: "2023-12-31", raw_dir: data/raw, processed_dir: data/processed_smoke, cadence_min: 5, max_gap_steps: 3, frame: gse, workers: 2}
+split: {train_end: "2022-06-30", val_end: "2022-12-31"}
+mapper: {window: 12, lookahead: 4, rnn: lstm, hidden: 16, layers: 1, epochs: 1, batch_size: 512, lr: 0.003, stride: 12}
+proton: {window: 24, rnn: lstm, hidden: 16, layers: 1, epochs: 1, batch_size: 512, lr: 0.003, stride: 12, input_noise: 0.05}
+storm: {dst_threshold: -50, extreme_threshold: -250, horizon_hours: 6, onset_only: true, cross_fit_folds: 2, embargo_steps: 288, threshold_policy: fbeta, fbeta: 2.0, max_pofd: 0.02}
+train: {seed: 0, device: cpu}
+output_dir: outputs_smoke

@@ -1,0 +1,36 @@
+name: run-pipeline
+# Manual trigger: Actions tab -> run-pipeline -> Run workflow.
+# GitHub-hosted runners are CPU-only with a 6 h job limit, so use the "quick" config here;
+# run configs/default.yaml on a GPU machine (Colab, local, self-hosted runner).
+on:
+  workflow_dispatch:
+    inputs:
+      config:
+        description: "Config file"
+        default: "configs/quick.yaml"
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - name: Install (CPU torch)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Cache raw data
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: raw-${{ inputs.config }}-v1
+      - name: Run full pipeline
+        run: PYTHONPATH=src python -m solarstorm run-all --config ${{ inputs.config }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: |
+            outputs*/*.json
+            outputs*/*.csv
+            outputs*/*.png

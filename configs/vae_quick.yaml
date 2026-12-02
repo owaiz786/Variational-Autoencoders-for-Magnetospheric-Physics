@@ -1,0 +1,7 @@
+# Faster version for a free Colab CPU/T4: 2005-2024, fewer epochs, one seed.
+data: {source: omni, start: "2005-01-01", end: "2024-12-31", raw_dir: data/raw/omni, max_gap_hours: 3}
+split: {train_end: "2015-12-31", val_end: "2018-12-31"}
+vae: {epochs: 12, stride: 3, patience: 4}
+clf: {epochs: 8, n_seeds: 1, patience: 3}
+plots: {tsne_points: 2000}
+output_dir: outputs_vae_quick

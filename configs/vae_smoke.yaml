@@ -1,0 +1,9 @@
+# Tiny synthetic-data run: proves the code runs end to end offline. Metrics are NOT meaningful.
+data: {source: synthetic, start: "2018-01-01", end: "2023-12-31", raw_dir: data/raw/omni, max_gap_hours: 3}
+split: {train_end: "2020-12-31", val_end: "2021-12-31"}
+vae: {window: 12, hidden: 16, latent_dim: 4, epochs: 3, kl_anneal_epochs: 1, stride: 4, patience: 2, batch_size: 256}
+clf: {seq_len: 6, hidden: 16, epochs: 2, n_seeds: 1, patience: 2}
+robustness: {noise_levels: [0.0, 0.25], dropout_rates: [0.0, 0.2]}
+plots: {tsne_points: 400}
+train: {seed: 0, device: cpu}
+output_dir: outputs_vae_smoke

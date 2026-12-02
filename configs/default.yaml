@@ -1,0 +1,53 @@
+# Full run: Aug 2016 - Jun 2025.  ~9 years of 1-min data (several GB of downloads).
+# Use a GPU (Colab / local) for this one.  For a laptop or GitHub Actions use configs/quick.yaml.
+data:
+  start: "2016-08-01"          # DSCOVR operational data begins mid-2016
+  end: "2025-06-30"
+  raw_dir: data/raw
+  processed_dir: data/processed
+  cadence_min: 5               # everything is resampled to this cadence
+  max_gap_steps: 3             # linearly interpolate gaps up to this many steps
+  frame: gse                   # coordinate frame used for B (gse | gsm)
+  workers: 8
+
+split:                         # strictly chronological, no shuffling
+  train_end: "2021-12-31"
+  val_end: "2022-12-31"        # validation = 2022, test = 2023-01-01 onward
+
+mapper:                        # Model 1: DSCOVR B -> Wind B
+  window: 24                   # input steps (24 x 5 min = 2 h)
+  lookahead: 0                 # extra DSCOVR steps after the target time (0 = causal)
+  rnn: lstm
+  hidden: 64
+  layers: 2
+  epochs: 8
+  batch_size: 512
+  lr: 0.002
+  stride: 2                    # use every n-th training window (windows overlap heavily)
+
+proton:                        # Model 2: B history -> proton n, V, T
+  window: 72                   # 6 h
+  rnn: lstm
+  hidden: 64
+  layers: 2
+  epochs: 8
+  batch_size: 512
+  lr: 0.002
+  stride: 3
+  input_noise: 0.05            # gaussian noise (normalised units) so M2 tolerates M1 errors
+
+storm:                         # Model 3: storm probability
+  dst_threshold: -50           # "storm" = Dst <= -50 nT (moderate).  -100 = intense
+  extreme_threshold: -250      # reported separately as "Carrington-direction" events
+  horizon_hours: 6             # predict a storm onset within the next 6 h
+  onset_only: true             # only score hours where Dst is currently above the threshold
+  cross_fit_folds: 3           # out-of-fold M1/M2 outputs for the training period (0 = off)
+  embargo_steps: 288           # 1 day gap around each cross-fit block
+  threshold_policy: fbeta      # fbeta | max_f1 | pofd  (chosen on validation set only)
+  fbeta: 2.0
+  max_pofd: 0.02               # used by policy "pofd"
+
+train:
+  seed: 42
+  device: auto                 # auto | cpu | cuda
+output_dir: outputs

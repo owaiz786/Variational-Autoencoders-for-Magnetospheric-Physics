@@ -1,0 +1,43 @@
+# VAE + GRU storm forecasting on hourly OMNI2 (ACE/Wind/DSCOVR at L1) 2000-2024.  ~120 MB download.
+# Chronological split: train 2000-2014, validation 2015-2018, test 2019-2024 (includes May + Oct 2024 storms).
+data:
+  source: omni              # omni | synthetic
+  start: "2000-01-01"
+  end: "2024-12-31"
+  raw_dir: data/raw/omni
+  max_gap_hours: 3          # only gaps up to this many hours are interpolated; longer gaps are dropped, never imputed
+split: {train_end: "2014-12-31", val_end: "2018-12-31"}
+vae:
+  window: 24                # hours of solar wind per VAE window
+  hidden: 64
+  latent_dim: 8
+  beta: 1.0
+  kl_anneal_epochs: 4
+  epochs: 25
+  batch_size: 256
+  lr: 0.002
+  stride: 2                 # use every 2nd quiet window (windows overlap heavily)
+  quiet_dst: -30            # VAE only sees windows where Dst > -30 nT from window start until the end of the forecast horizon
+  patience: 6
+clf:
+  seq_len: 12               # hours of (raw + VAE) features fed to the GRU
+  hidden: 64
+  layers: 1
+  dropout: 0.2
+  epochs: 15
+  batch_size: 512
+  lr: 0.002
+  patience: 4
+  n_seeds: 3                # GRU models are trained this many times; PR-AUC mean/std over seeds is reported
+storm:
+  dst_threshold: -50        # storm = Dst <= -50 nT (moderate). Use -100 for intense storms.
+  extreme_threshold: -200   # severe storms are reported separately
+  horizon_hours: 6          # predict a storm onset within the next 6 h
+  onset_only: true          # only score hours where Dst is currently above the threshold
+  threshold_policy: fbeta   # fbeta | max_f1 | pofd  (chosen on validation only, then frozen)
+  fbeta: 2.0
+  max_pofd: 0.02
+robustness: {noise_levels: [0.0, 0.1, 0.25, 0.5], dropout_rates: [0.0, 0.1, 0.3]}
+plots: {tsne_points: 3000}
+train: {seed: 42, device: auto}
+output_dir: outputs_vae
