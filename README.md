@@ -1,19 +1,3 @@
-**Variational Autoencoders for Magnetospheric Physics
-
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Colab Ready](https://colab.research.google.com/assets/colab-badge.svg)](notebooks/solar_storm_vae_colab.ipynb)
-
-**End-to-end, reproducible pipelines for forecasting geomagnetic storm onset from L1 solar-wind data.**
-
-This repository provides two complementary approaches:
-1. **VAE + GRU** *(Primary, self-contained)*: Uncertainty-aware anomaly detection. A sequence VAE is trained *only* on quiet solar wind, and its reconstruction error, KL divergence, and latent code feed a GRU classifier. 
-2. **DSCOVR → Wind Mapping**: Instrument-aware residual LSTMs mapping DSCOVR magnetometer data to Wind-equivalent parameters, feeding a Gradient-Boosting storm model.
-
-> 💡 **Note:** All results and figures shipped in this repository come from the **VAE pipeline**.
-
----
-
 ## 🚀 Quick Start (VAE Pipeline)
 
 Get up and running in under a minute using synthetic data to verify your installation, or jump straight to real OMNI2 data.
